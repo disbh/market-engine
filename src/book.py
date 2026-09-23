@@ -11,6 +11,7 @@ class Fill:
     quantity: int
     price: int
 
+    # Returns a human-readable trade description
     def __str__(self):
         return (
             f"FILL  {self.ticker}  qty={self.quantity}  price={self.price}"
@@ -42,11 +43,11 @@ class Book:
 
         if order.is_buy():
             fills = self._match(order, self.asks)
-            if order.quantity > 0:          # residual rests on the book
+            if order.curr_quantity > 0:          # residual rests on the book
                 self.bids.add(order)
         else:
             fills = self._match(order, self.bids)
-            if order.quantity > 0:
+            if order.curr_quantity > 0:
                 self.asks.add(order)
 
         return fills
@@ -70,7 +71,7 @@ class Book:
             return None
 
         if new_quantity is not None:
-            order.quantity = new_quantity
+            order.curr_quantity = new_quantity
         if new_price is not None:
             # cancel + re-add to reset time priority
             self.cancel(order_id)
@@ -90,13 +91,17 @@ class Book:
 
         asks_slice = list(self.asks)[:depth]
         for o in reversed(asks_slice):
-            lines.append(f"  ASK  {o.quantity:>6}  @  {o.price:>8}  (#{o.order_id})")
+            lines.append(
+                f"  ASK  {o.curr_quantity:>6}  @  {o.price:>8}  (#{o.order_id})"
+            )
 
         lines.append(f"  {'─'*34}")
 
         bids_slice = list(self.bids)[:depth]
         for o in bids_slice:
-            lines.append(f"  BID  {o.quantity:>6}  @  {o.price:>8}  (#{o.order_id})")
+            lines.append(
+                f"  BID  {o.curr_quantity:>6}  @  {o.price:>8}  (#{o.order_id})"
+            )
 
         lines.append(f"{'─'*40}")
         return "\n".join(lines)
@@ -108,7 +113,7 @@ class Book:
     def _match(self, incoming: Order, opposite: SideBook) -> list[Fill]:
         fills: list[Fill] = []
 
-        while incoming.quantity > 0:
+        while incoming.curr_quantity > 0:
             best = opposite.best()
             if best is None:
                 break
@@ -119,7 +124,7 @@ class Book:
             if not incoming.is_buy() and incoming.price > best.price:
                 break
 
-            trade_qty = min(incoming.quantity, best.quantity)
+            trade_qty = min(incoming.curr_quantity, best.curr_quantity)
             trade_price = best.price          # resting order sets the price
 
             fill = Fill(
@@ -131,10 +136,10 @@ class Book:
             )
             fills.append(fill)
 
-            incoming.quantity -= trade_qty
-            best.quantity     -= trade_qty
+            incoming.curr_quantity -= trade_qty
+            best.curr_quantity     -= trade_qty
 
-            if best.quantity == 0:
+            if best.curr_quantity == 0:
                 opposite.pop_best()
 
         return fills

@@ -147,10 +147,11 @@ class Engine:
             return None
 
         return Order(
-            ticker   = ticker.upper(),
-            side     = Side[side_str],
-            quantity = qty,
-            price    = price,
+            ticker        = ticker.upper(),
+            side          = Side[side_str],
+            init_quantity = qty,
+            curr_quantity = qty,
+            price         = price,
         )
 
     # ------------------------------------------------------------------

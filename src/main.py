@@ -26,41 +26,33 @@ def main():
 
         choice = prompt_int("Choice: ")
 
-        match choice:
-            case 1:
-                print("  Format:  BUY|AAPL|100|150  or  SELL|TSLA|50|200")
-                order_in = input("  Order: ").strip()
-                engine.place_order(order_in)
-
-            case 2:
-                oid = prompt_int("  Order ID to cancel: ")
-                engine.cancel_order(oid)
-
-            case 3:
-                oid = prompt_int("  Order ID to modify: ")
-                print("  Leave blank to keep current value.")
-                price_in = input("  New price: ").strip()
-                qty_in   = input("  New quantity: ").strip()
-                new_price = int(price_in) if price_in else None
-                new_qty   = int(qty_in)   if qty_in   else None
-                engine.modify_order(oid, new_price, new_qty)
-
-            case 4:
-                ticker = input("  Ticker: ").strip()
-                engine.view_book(ticker)
-
-            case 5:
-                engine.view_recent_orders()
-
-            case 6:
-                engine.view_fills()
-
-            case 7:
-                print("Goodbye.")
-                break
-
-            case _:
-                print("  Invalid choice.")
+        if choice == 1:
+            print("  Format:  BUY|AAPL|100|150  or  SELL|TSLA|50|200")
+            order_in = input("  Order: ").strip()
+            engine.place_order(order_in)
+        elif choice == 2:
+            oid = prompt_int("  Order ID to cancel: ")
+            engine.cancel_order(oid)
+        elif choice == 3:
+            oid = prompt_int("  Order ID to modify: ")
+            print("  Leave blank to keep current value.")
+            price_in = input("  New price: ").strip()
+            qty_in = input("  New quantity: ").strip()
+            new_price = int(price_in) if price_in else None
+            new_qty = int(qty_in) if qty_in else None
+            engine.modify_order(oid, new_price, new_qty)
+        elif choice == 4:
+            ticker = input("  Ticker: ").strip()
+            engine.view_book(ticker)
+        elif choice == 5:
+            engine.view_recent_orders()
+        elif choice == 6:
+            engine.view_fills()
+        elif choice == 7:
+            print("Goodbye.")
+            break
+        else:
+            print("  Invalid choice.")
 
 
 if __name__ == "__main__":
